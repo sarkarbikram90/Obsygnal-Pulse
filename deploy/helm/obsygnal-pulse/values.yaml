@@ -80,7 +80,7 @@ agent:
     repository: ghcr.io/sarkarbikram90/obsygnal-agent
     tag: latest
     pullPolicy: IfNotPresent
-  apiKey: "obsygnal_sec_production_agent_key"
+  apiKey: "" # Required: inject via --set agent.apiKey=... or ExternalSecrets
   scrapeInterval: 15s
   prometheusUrl: "http://prometheus-k8s.monitoring.svc:9090"
   resources:
@@ -129,7 +129,7 @@ config:
   detectionEvaluationInterval: "60s"
 
 secrets:
-  jwtSecret: "CHANGE_ME_IN_PRODUCTION_JWT_SECRET_STRING_32_BYTES"
+  jwtSecret: "" # Required: inject via --set secrets.jwtSecret=... or ExternalSecrets
   clickhouseUser: "default"
-  clickhousePassword: "CHANGE_ME_CLICKHOUSE_PASSWORD"
+  clickhousePassword: "" # Required: inject via --set secrets.clickhousePassword=... or ExternalSecrets
   redisPassword: ""
