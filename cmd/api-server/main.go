@@ -3,10 +3,13 @@ package main
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"fmt"
 	"net/http"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 
@@ -111,9 +114,19 @@ func main() {
 		gin.SetMode(gin.ReleaseMode)
 	}
 
-	jwtSecret := cfg.Auth.JWTSecret
-	if jwtSecret == "" {
-		jwtSecret = "obsygnal-pulse-secret-dev-key-32b"
+	jwtSecret := strings.TrimSpace(cfg.Auth.JWTSecret)
+	if jwtSecret == "" || len(jwtSecret) < 32 || strings.Contains(strings.ToLower(jwtSecret), "change-me") {
+		if cfg.IsProduction() {
+			log.Fatal().Msg("AUTH_JWT_SECRET must be set to a strong secret (>= 32 characters) in production")
+		}
+		if jwtSecret == "" {
+			buf := make([]byte, 32)
+			if _, err := rand.Read(buf); err != nil {
+				log.Fatal().Err(err).Msg("failed to generate ephemeral dev JWT secret")
+			}
+			jwtSecret = hex.EncodeToString(buf)
+			log.Warn().Msg("JWT_SECRET not set; using ephemeral random secret for local development")
+		}
 	}
 
 	authService := authsvc.NewService(
